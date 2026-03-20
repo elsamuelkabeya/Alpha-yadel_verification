@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérification d'identité Pasteur</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bleu-marine: #1a3a4a;
+            --bleu-fonce: #0f2530;
+            --orange: #e67e22;
+            --orange-clair: #f39c12;
+            --blanc: #ffffff;
+            --gris-clair: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bleu-marine) 0%, var(--bleu-fonce) 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--blanc);
+            border-radius: 20px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            padding: 40px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            animation: fadeIn 0.6s ease-out;
+            border-top: 5px solid var(--orange);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .church-logo {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--orange);
+            box-shadow: 0 8px 25px rgba(230, 126, 34, 0.3);
+            background: var(--bleu-marine);
+        }
+
+        .church-logo-fallback {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--bleu-marine) 0%, var(--bleu-fonce) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: var(--orange);
+            font-weight: bold;
+            border: 4px solid var(--orange);
+            box-shadow: 0 8px 25px rgba(230, 126, 34, 0.3);
+        }
+
+        .church-text {
+            margin-bottom: 25px;
+            padding: 0 10px;
+        }
+
+        .church-mission {
+            color: var(--orange);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+        }
+
+        .church-name-main {
+            color: var(--bleu-marine);
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .church-slogan {
+            color: var(--bleu-marine);
+            font-size: 13px;
+            font-style: italic;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        h1 {
+            color: var(--bleu-marine);
+            margin-bottom: 5px;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .page-subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--bleu-marine);
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            text-align: center;
+            transition: all 0.3s;
+            color: var(--bleu-marine);
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        input[type="password"] {
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            letter-spacing: 4px;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--orange);
+            box-shadow: 0 0 0 4px rgba(230, 126, 34, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--orange) 0%, var(--orange-clair) 100%);
+            color: var(--blanc);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            box-shadow: 0 8px 20px rgba(230, 126, 34, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(230, 126, 34, 0.4);
+        }
+
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--orange);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-page {
+            display: none;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-btn {
+            background: none;
+            border: 2px solid #ddd;
+            color: #666;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            border-color: var(--orange);
+            color: var(--orange);
+        }
+
+        .validation-badge {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            border-left: 5px solid #28a745;
+        }
+
+        .validation-badge.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+
+        .pastor-name {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--bleu-marine);
+            margin-bottom: 5px;
+        }
+
+        .pastor-id {
+            color: var(--orange);
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            background: var(--gris-clair);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .id-card-container {
+            background: var(--gris-clair);
+            padding: 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            position: relative;
+            border: 2px solid #e0e0e0;
+        }
+
+        .id-card-wrapper {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            cursor: zoom-in;
+            transition: all 0.3s;
+            background: var(--blanc);
+        }
+
+        .id-card-wrapper:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .id-card {
+            width: 100%;
+            max-width: 300px;
+            border-radius: 12px;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .id-card-wrapper.zoomed {
+            cursor: zoom-out;
+        }
+
+        .id-card-wrapper.zoomed .id-card {
+            transform: scale(2);
+            max-width: none;
+            width: 200%;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            max-width: 300px;
+            height: 200px;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f0f0f0 100%);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            border: 2px dashed #ccc;
+            margin: 0 auto;
+        }
+
+        .image-placeholder .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            color: var(--orange);
+        }
+
+        .image-placeholder .text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--bleu-marine);
+        }
+
+        .image-actions {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .zoom-btn {
+            background: var(--bleu-marine);
+            color: var(--blanc);
+        }
+
+        .zoom-btn:hover {
+            background: var(--bleu-fonce);
+            transform: translateY(-2px);
+        }
+
+        .download-img-btn {
+            background: var(--orange);
+            color: var(--blanc);
+        }
+
+        .download-img-btn:hover {
+            background: var(--orange-clair);
+            transform: translateY(-2px);
+        }
+
+        .pdf-section {
+            margin-top: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--gris-clair) 0%, #e9ecef 100%);
+            border-radius: 15px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .pdf-label {
+            color: var(--bleu-marine);
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: block;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .pdf-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--bleu-marine) 0%, var(--bleu-fonce) 100%);
+            color: var(--blanc);
+            padding: 16px 35px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(26, 58, 74, 0.3);
+            text-transform: uppercase;
+        }
+
+        .pdf-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(26, 58, 74, 0.4);
+            background: linear-gradient(135deg, var(--orange) 0%, var(--orange-clair) 100%);
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            color: #888;
+            font-size: 12px;
+        }
+
+        .footer strong {
+            color: var(--orange);
+            font-weight: 700;
+        }
+
+        .code-info {
+            font-size: 11px;
+            color: #888;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        /* MODAL */
+        .modal-zoom {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 58, 74, 0.95);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-zoom.active {
+            display: flex;
+        }
+
+        .modal-zoom img {
+            max-width: 90%;
+            max-height: 85%;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 3px solid var(--orange);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: var(--orange);
+            font-size: 50px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-weight: bold;
+        }
+
+        .modal-download {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--orange);
+            color: var(--blanc);
+            padding: 15px 35px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 25px 20px;
+            }
+            
+            .church-name-main {
+                font-size: 18px;
+            }
+            
+            .image-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        
+        <!-- PAGE 1: FORMULAIRE -->
+        <div id="verifyPage">
+            <img src="./WhatsApp_Image_2026-03-18_at_12.52.38_AM-removebg-preview.png" alt="Logo Église" class="church-logo" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex';">
+            
+            <div id="logoFallback" class="church-logo-fallback" style="display: none;">
+                AYC
+            </div>
+
+            <div class="church-text">
+                <div class="church-mission">Mission apostolique pour la transformation des nations</div>
+                <div class="church-name-main">ALPHA YADEL CHURCH</div>
+                <div class="church-slogan">Bâtir un royaume des sacrificateurs</div>
+            </div>
+
+            <h1>Vérification d'identité</h1>
+            <p class="page-subtitle">Espace sécurisé des pasteurs</p>
+            
+            <div class="input-group">
+                <label for="inputId">Numéro d'identification</label>
+                <input type="text" id="inputId" placeholder="AYC-01-PA-0001" maxlength="20">
+            </div>
+            
+            <div class="input-group">
+                <label for="inputCode">Code secret</label>
+                <input type="password" id="inputCode" placeholder="••••••••" maxlength="20" autocomplete="off">
+                <p class="code-info">Lettres, chiffres et symboles autorisés (@ # $ ! % & *)</p>
+            </div>
+            
+            <button class="btn" onclick="verify()">Vérifier</button>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 10px; color: #666; font-size: 13px;">Vérification...</p>
+            </div>
+        </div>
+
+        <!-- PAGE 2: RÉSULTAT -->
+        <div class="result-page" id="resultPage">
+            <button class="back-btn" onclick="goBack()">← Retour</button>
+            
+            <div class="validation-badge" id="validationBadge">
+                ✓ IDENTITÉ VALIDÉE
+            </div>
+
+            <div id="successContent">
+                <div class="pastor-name" id="pastorName">---</div>
+                <div class="pastor-id" id="pastorId">---</div>
+
+                <div class="id-card-container">
+                    <div class="id-card-wrapper" id="cardWrapper" onclick="toggleZoom()">
+                        <img class="id-card" id="cardImage" src="" alt="Carte d'identité" onerror="showImagePlaceholder()">
+                        
+                        <div class="image-placeholder" id="imagePlaceholder" style="display: none;">
+                            <div class="icon">🖼️</div>
+                            <div class="text">Carte d'identité</div>
+                        </div>
+                    </div>
+                    
+                    <div class="image-actions">
+                        <button class="action-btn zoom-btn" onclick="event.stopPropagation(); openModal()">
+                            🔍 Zoom
+                        </button>
+                        <a class="action-btn download-img-btn" id="downloadImgBtn" href="" download>
+                            💾 Image
+                        </a>
+                    </div>
+                </div>
+
+                <div class="pdf-section">
+                    <span class="pdf-label">Fiche d'identification complète</span>
+                    <br>
+                    <a class="pdf-btn" id="pdfLink" href="" target="_blank" download>
+                        📄 Télécharger PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            Powered by <strong>Kabeya Tech Group</strong>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal-zoom" id="modalZoom" onclick="closeModal(event)">
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+        <img id="modalImage" src="" alt="Carte zoomée">
+        <a class="modal-download" id="modalDownload" href="" download>
+            💾 Télécharger
+        </a>
+    </div>
+
+    <script>
+        const pastors = {
+            "AYC-01-RL-0001": {
+                code: "DEK-RL-74X9",
+                name: "Dr. Doxa-Esaïe KAYEYE",
+                image: "./professional.png",
+                pdf: "./ayc-01-rl-0001.pdf"
+            },
+            "AYC-01-PA-0001": {
+                code: "Jean#111",
+                name: "Pasteur Jean",
+                image: "./ayc-01-pa-0001.png",
+                pdf: "./ayc-01-pa-0001.pdf"
+            },
+            "AYC-02-PA-0002": {
+                code: "Pierre$2",
+                name: "Pasteur Pierre",
+                image: "./ayc-02-pa-0002.png",
+                pdf: "./ayc-02-pa-0002.pdf"
+            },
+            "AYC-03-PA-0003": {
+                code: "Paul@333",
+                name: "Pasteur Paul",
+                image: "./ayc-03-pa-0003.png",
+                pdf: "./ayc-03-pa-0003.pdf"
+            },
+            "AYC-04-PA-0004": {
+                code: "Jacques4!",
+                name: "Pasteur Jacques",
+                image: "./ayc-04-pa-0004.png",
+                pdf: "./ayc-04-pa-0004.pdf"
+            },
+            "AYC-05-PA-0005": {
+                code: "André$555",
+                name: "Pasteur André",
+                image: "./ayc-05-pa-0005.png",
+                pdf: "./ayc-05-pa-0005.pdf"
+            },
+            "AYC-06-PA-0006": {
+                code: "Michel@6",
+                name: "Pasteur Michel",
+                image: "./ayc-06-pa-0006.png",
+                pdf: "./ayc-06-pa-0006.pdf"
+            },
+            "AYC-07-PA-0007": {
+                code: "David#777",
+                name: "Pasteur David",
+                image: "./ayc-07-pa-0007.png",
+                pdf: "./ayc-07-pa-0007.pdf"
+            },
+            "AYC-08-PA-0008": {
+                code: "Thomas$8",
+                name: "Pasteur Thomas",
+                image: "./ayc-08-pa-0008.png",
+                pdf: "./ayc-08-pa-0008.pdf"
+            },
+            "AYC-09-PA-0009": {
+                code: "Joseph@9",
+                name: "Pasteur Joseph",
+                image: "./ayc-09-pa-0009.png",
+                pdf: "./ayc-09-pa-0009.pdf"
+            },
+            "AYC-10-PA-0010": {
+                code: "Dan!1010",
+                name: "Pasteur Daniel",
+                image: "./ayc-10-pa-0010.png",
+                pdf: "./ayc-10-pa-0010.pdf"
+            }
+        };
+
+        let currentImageSrc = '';
+
+        window.onload = function() {
+            document.getElementById('inputCode').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') verify();
+            });
+            document.getElementById('inputId').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') document.getElementById('inputCode').focus();
+            });
+            document.getElementById('inputId').focus();
+        };
+
+        function showImagePlaceholder() {
+            document.getElementById('cardImage').style.display = 'none';
+            document.getElementById('imagePlaceholder').style.display = 'flex';
+            document.querySelector('.image-actions').style.display = 'none';
+        }
+
+        function resetImageDisplay() {
+            document.getElementById('cardImage').style.display = 'block';
+            document.getElementById('imagePlaceholder').style.display = 'none';
+            document.querySelector('.image-actions').style.display = 'flex';
+            document.getElementById('cardWrapper').classList.remove('zoomed');
+        }
+
+        function toggleZoom() {
+            const wrapper = document.getElementById('cardWrapper');
+            wrapper.classList.toggle('zoomed');
+        }
+
+        function openModal() {
+            document.getElementById('modalImage').src = currentImageSrc;
+            document.getElementById('modalDownload').href = currentImageSrc;
+            document.getElementById('modalZoom').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(event) {
+            if (!event || event.target.id === 'modalZoom' || event.target.className === 'modal-close') {
+                document.getElementById('modalZoom').classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function verify() {
+            const id = document.getElementById('inputId').value.trim().toUpperCase();
+            const code = document.getElementById('inputCode').value;
+            const loading = document.getElementById('loading');
+
+            resetImageDisplay();
+
+            if (!id) {
+                showError('Entrez un numéro d\'identification');
+                return;
+            }
+
+            if (!pastors[id]) {
+                showError('ID non reconnu : ' + id);
+                return;
+            }
+
+            if (!code) {
+                showError('Entrez le code secret');
+                return;
+            }
+
+            loading.style.display = 'block';
+
+            setTimeout(() => {
+                loading.style.display = 'none';
+                const pastor = pastors[id];
+
+                if (code === pastor.code) {
+                    showSuccess(pastor, id);
+                } else {
+                    showError('Code secret invalide');
+                }
+            }, 500);
+        }
+
+        function showSuccess(pastor, id) {
+            resetImageDisplay();
+            
+            currentImageSrc = pastor.image;
+            
+            document.getElementById('pastorName').textContent = pastor.name;
+            document.getElementById('pastorId').textContent = id;
+            document.getElementById('cardImage').src = pastor.image;
+            document.getElementById('pdfLink').href = pastor.pdf;
+            document.getElementById('downloadImgBtn').href = pastor.image;
+            
+            document.getElementById('validationBadge').className = 'validation-badge';
+            document.getElementById('validationBadge').textContent = '✓ IDENTITÉ VALIDÉE';
+            document.getElementById('successContent').style.display = 'block';
+            
+            document.getElementById('verifyPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+        }
+
+        function showError(message) {
+            document.getElementById('validationBadge').className = 'validation-badge error';
+            document.getElementById('validationBadge').textContent = '✕ ' + message;
+            document.getElementById('successContent').style.display = 'none';
+            
+            document.getElementById('verifyPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+        }
+
+        function goBack() {
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('verifyPage').style.display = 'block';
+            document.getElementById('inputId').value = '';
+            document.getElementById('inputCode').value = '';
+            document.getElementById('inputId').focus();
+            
+            resetImageDisplay();
+            document.getElementById('cardImage').src = '';
+            currentImageSrc = '';
+        }
+    </script>
+</body>
+</html>
